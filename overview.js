@@ -6,7 +6,8 @@ window.mountAssignmentOverview = function (host, initial, hooks) {
     ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
   const today = () => new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Tokyo"}).format(new Date());
   const writable = () => snapshot.date >= today();
-  const primaryTasks = snapshot.tasks.filter(task => task.id.startsWith("task-"));
+  const hiddenTaskId = "task-13";
+  const primaryTasks = snapshot.tasks.filter(task => task.id.startsWith("task-") && task.id !== hiddenTaskId);
   host.innerHTML = '<div class="ap-app"><div class="ap-header"><div class="ap-date"><h2>担当・進捗</h2><p data-overview-date></p></div>' +
     '<div class="ap-nav"><div class="ap-days" role="group" aria-label="表示する日付"></div>' +
     '<button type="button" data-overview-action="edit">担当を修正</button><button type="button" data-overview-action="home">トップへ戻る</button></div></div>' +
@@ -92,19 +93,18 @@ window.mountAssignmentOverview = function (host, initial, hooks) {
     element.querySelector(".ap-days").innerHTML = snapshot.dates.map((date,index) =>
       '<button type="button" data-overview-day="' + date + '" aria-pressed="' + (date === snapshot.date) + '">' + ["昨日","本日","明日"][index] + '</button>').join("");
     element.querySelector('[data-overview-action="edit"]').hidden = !writable();
-    const notes = snapshot.handover.map(note => '<tr><td>' + textCell(note.id) + '</td><td>' +
-      escapeHtml(note.person || "—") + '</td><td>' + escapeHtml(note.deadline || "—") + '</td></tr>').join("");
+    const notes = snapshot.handover.map(note => '<tr><td>' + textCell(note.id) + '</td></tr>').join('');
     const shifts = ["早番","遅出","中抜","9時出","フロント"].map((label,index) => {
       const names = snapshot.attendance[index] ?? [];
       return '<div><dt>' + label + '</dt><dd>' + (names.length ?
         names.map(name => '<span>' + escapeHtml(name) + '</span>').join(" ") : '<span class="ap-note">ーー</span>') + '</dd></div>';
     }).join("");
-    body.innerHTML = '<div class="ap-overview"><section class="ap-handoff"><h3 class="ap-section-title">申し送り</h3><table><colgroup><col><col><col></colgroup>' +
-      '<thead><tr><th scope="col">内容</th><th scope="col">引き継ぎ担当</th><th scope="col">期限</th></tr></thead><tbody>' + notes + '</tbody></table></section>' +
+    body.innerHTML = '<div class="ap-overview"><section class="ap-handoff"><h3 class="ap-section-title">申し送り</h3><table>' +
+      '<thead><tr><th scope="col">内容</th></tr></thead><tbody>' + notes + '</tbody></table></section>' +
       '<section><h3 class="ap-section-title">出勤者</h3><dl class="ap-shifts">' + shifts + '</dl></section></div>' +
       '<div class="ap-layout">' + taskTable() + '<div class="ap-side">' + floorTable() +
       '<div class="ap-pair">' + smallTable("清掃業務","clean-",true) + smallTable("共通業務","common-",false) + '</div></div></div>';
-    const values = Object.values(snapshot.completion);
+    const values = Object.entries(snapshot.completion).filter(([id]) => id !== hiddenTaskId).map(([, checked]) => checked);
     element.querySelector("#aw-completion-count").textContent = "完了 " + values.filter(Boolean).length + " / " + values.length + "件";
   }
 
