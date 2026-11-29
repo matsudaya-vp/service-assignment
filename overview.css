@@ -34,6 +34,7 @@ body {margin:0;}
 #assignee-wizard[data-mode=overview] .ap-overview,#assignee-wizard[data-mode=overview] .ap-layout,
 #assignee-wizard[data-mode=overview] .ap-side,#assignee-wizard[data-mode=overview] .ap-pair {display:grid;gap:16px;min-width:0;}
 #assignee-wizard[data-mode=overview] .ap-layout {margin-top:16px;}
+#assignee-wizard[data-mode=overview] .ap-closure-history {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 12px;margin-bottom:12px;background:var(--ap-tint);}
 #assignee-wizard[data-mode=overview] .ap-side {align-content:start;}
 #assignee-wizard[data-mode=overview] .ap-pair {grid-template-columns:1fr 1fr;}
 #assignee-wizard[data-mode=overview] .ap-section-title {padding:6px;background:var(--ap-tint);border-top:2px solid var(--ap-day);border-bottom:1px solid var(--ap-line);}

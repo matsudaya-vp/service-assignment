@@ -62,19 +62,24 @@ window.mountAssignmentOverview = function (host, initial, hooks) {
   }
 
   function floorTable() {
+    const headers = [[27,"リネン"],[34,"ベッドメイク"],[41,"客室点検"]]
+      .filter(([column])=>snapshot.tasks.some(task=>task.id.startsWith("floor-")&&task.id.endsWith("-"+column)));
+    if (!headers.length) return "";
     const rows = [13,14,15,16,17,18].map((row, index) => '<tr><th scope="row">' + (index+1) + '階</th>' +
-      [27,34,41].map(column => {
+      headers.map(([column]) => {
         const id = "floor-" + row + "-" + column;
         const name = snapshot.tasks.find(task => task.id === id)?.name ?? "";
         return '<td data-completion-item="' + id + '"' + done(id) + '><div class="ap-floor-person"><span class="ap-names">' +
           personNames(snapshot.assignments[id]) + '</span>' + check(id,name) + '</div></td>';
       }).join("") + '</tr>').join("");
-    return '<section><table class="ap-floor" aria-label="担当"><colgroup><col><col><col><col></colgroup>' +
-      '<thead><tr><th scope="col" class="ap-table-title" aria-label="階">担当</th><th scope="col">リネン</th><th scope="col">ベッドメイク</th><th scope="col">客室点検</th></tr></thead><tbody>' + rows + '</tbody></table></section>';
+    return '<section><table class="ap-floor" aria-label="担当"><colgroup><col>' + '<col>'.repeat(headers.length) + '</colgroup>' +
+      '<thead><tr><th scope="col" class="ap-table-title" aria-label="階">担当</th>' +
+      headers.map(([,label])=>'<th scope="col">'+label+'</th>').join("") + '</tr></thead><tbody>' + rows + '</tbody></table></section>';
   }
 
   function smallTable(title, prefix, completion) {
     const list = snapshot.tasks.filter(task => task.id.startsWith(prefix));
+    if (!list.length) return "";
     const rows = list.map(task => '<tr data-completion-item="' + task.id + '"' + done(task.id) + '><th scope="row">' +
       escapeHtml(task.name) + '</th><td class="ap-names">' + personNames(snapshot.assignments[task.id]) + '</td>' +
       (completion ? '<td class="ap-check-cell">' + check(task.id,task.name) + '</td>' : "") + '</tr>').join("");
@@ -86,26 +91,47 @@ window.mountAssignmentOverview = function (host, initial, hooks) {
   function render() {
     element.dataset.day = snapshot.date < today() ? "yesterday" : snapshot.date === today() ? "today" : "tomorrow";
     const index = snapshot.dates.indexOf(snapshot.date);
-    const label = ["昨日","本日","明日"][index] ?? "対象日";
+    const {schedule} = snapshot;
+    const history = schedule?.history;
+    const mode = schedule?.modes[snapshot.date];
+    const labels = [schedule && schedule.previous !== schedule.yesterday ? "前営業日" : "昨日","本日","明日"];
+    const label = labels[index] ?? (snapshot.date === history?.first ? "休館初日" : snapshot.date === schedule?.reopening ? "営業再開日" : "対象日");
+    const shortDate = date=>new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",weekday:"short"}).format(new Date(date+"T12:00:00+09:00"));
     element.querySelector("[data-overview-date]").textContent = label + " " +
       new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"long",day:"numeric",weekday:"short"}).format(new Date(snapshot.date+"T12:00:00+09:00")) +
-      (writable() ? "" : "　閲覧専用");
+      (mode === "closed" ? "　休館日・業務なし" : writable() ? "" : "　閲覧専用");
     element.querySelector(".ap-days").innerHTML = snapshot.dates.map((date,index) =>
-      '<button type="button" data-overview-day="' + date + '" aria-pressed="' + (date === snapshot.date) + '">' + ["昨日","本日","明日"][index] + '</button>').join("");
-    element.querySelector('[data-overview-action="edit"]').hidden = !writable();
+      '<button type="button" data-overview-day="' + date + '" aria-pressed="' + (date === snapshot.date) + '">' + labels[index] + '</button>').join("");
+    element.querySelector('[data-overview-action="edit"]').hidden = !writable() || mode === "closed";
+    const status = element.querySelector("#aw-completion-count");
+    if (mode === "closed") {
+      body.innerHTML = '<p>この日の業務はありません。</p>';
+      status.textContent = "";
+      return;
+    }
+    let historyBar = "";
+    if (history && (snapshot.date === schedule.previous || snapshot.date === history.first)) {
+      const showingFirst = snapshot.date === history.first;
+      const period = history.first === history.last
+        ? "休館日 " + shortDate(history.first)
+        : "連続休館 " + shortDate(history.first) + "〜" + shortDate(history.last);
+      historyBar = '<div class="ap-closure-history"><strong>' + period +
+        '</strong><button type="button" data-overview-day="' + (showingFirst ? schedule.previous : history.first) + '">' +
+        (showingFirst ? '前営業日へ戻る ' + shortDate(schedule.previous) : '休館初日の記録を見る ' + shortDate(history.first)) + '</button></div>';
+    }
     const notes = snapshot.handover.map(note => '<tr><td>' + textCell(note.id) + '</td></tr>').join('');
     const shifts = ["早番","遅出","中抜","9時出","フロント"].map((label,index) => {
       const names = snapshot.attendance[index] ?? [];
       return '<div><dt>' + label + '</dt><dd>' + (names.length ?
         names.map(name => '<span>' + escapeHtml(name) + '</span>').join(" ") : '<span class="ap-note">ーー</span>') + '</dd></div>';
     }).join("");
-    body.innerHTML = '<div class="ap-overview"><section class="ap-handoff"><h3 class="ap-section-title">申し送り</h3><table>' +
+    body.innerHTML = historyBar + '<div class="ap-overview"><section class="ap-handoff"><h3 class="ap-section-title">申し送り</h3><table>' +
       '<thead><tr><th scope="col">内容</th></tr></thead><tbody>' + notes + '</tbody></table></section>' +
       '<section><h3 class="ap-section-title">出勤者</h3><dl class="ap-shifts">' + shifts + '</dl></section></div>' +
       '<div class="ap-layout">' + taskTable() + '<div class="ap-side">' + floorTable() +
       '<div class="ap-pair">' + smallTable("清掃業務","clean-",true) + smallTable("共通業務","common-",false) + '</div></div></div>';
-    const values = Object.entries(snapshot.completion).filter(([id]) => id !== hiddenTaskId).map(([, checked]) => checked);
-    element.querySelector("#aw-completion-count").textContent = "完了 " + values.filter(Boolean).length + " / " + values.length + "件";
+    const values = snapshot.tasks.flatMap(({id}) => Object.hasOwn(snapshot.completion,id) ? [snapshot.completion[id]] : []);
+    status.textContent = "完了 " + values.filter(Boolean).length + " / " + values.length + "件";
   }
 
   function openText(id, edit) {

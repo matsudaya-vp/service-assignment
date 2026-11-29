@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>接客サービスの担当割り</title><link rel="stylesheet" href="overview.css?v=20261111-7"></head><body>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>接客サービスの担当割り</title><link rel="stylesheet" href="overview.css?v=20261129-2"></head><body>
 <div id="assignee-wizard" aria-label="接客サービスの担当管理" style="box-sizing:border-box">
   <header>
     <div id="aw-header-title"></div>
@@ -163,6 +163,11 @@
 #assignee-wizard [data-start][data-start-day=yesterday]{--day-soft:light-dark(#f7e5e8,#472b32);--day-ink:light-dark(#682434,#ffebef);--day-edge:light-dark(#ac6878,#d494a3)}
 #assignee-wizard .aw-start-options button{display:grid;place-content:center;gap:4px;min-height:120px;padding:8px;font-size:19px;border-color:var(--day-edge)}
 #assignee-wizard .aw-start-options strong{font-size:25px}
+#assignee-wizard .aw-home[data-reopening] #aw-home-assign+.aw-start-options{grid-template-columns:minmax(0,45fr) minmax(0,55fr)}
+#assignee-wizard .aw-home[data-reopening] [data-intent=assign][data-start-day=today]{color:var(--day-ink);background:var(--aw-bg)}
+#assignee-wizard .aw-start-options small{font-size:14px;font-weight:600}
+#assignee-wizard .aw-start-options button:disabled{opacity:.72}
+#assignee-wizard .aw-schedule-message{margin:6px 0}
 #assignee-wizard [data-start][data-start-day=today]{--day-fill:light-dark(#204f38,#204f38);--day-soft:light-dark(#d9edde,#263e30);--day-ink:light-dark(#153725,#e3f6e9);--day-edge:light-dark(#58816a,#8eb49b)}
 #assignee-wizard [data-start][data-start-day=tomorrow]{--day-fill:light-dark(#1e528d,#1e528d);--day-soft:light-dark(#dbedfa,#263c55);--day-ink:light-dark(#143a57,#e5f1ff);--day-edge:light-dark(#547da2,#8daed0)}
 #assignee-wizard [data-start][data-intent=assign]{background:var(--day-fill);color:#fff}
@@ -245,10 +250,10 @@
 </style>
 <script id="aw-source" type="application/json">{"tasks":[{"id":"task-13","group":"ミーティング前の業務","name":"朝刊"},{"id":"task-14","group":"ミーティング前の業務","name":"パントリー掃除"},{"id":"task-15","group":"ミーティング前の業務","name":"アメニティ補充"},{"id":"task-16","group":"ミーティング前の業務","name":"おしぼり補充"},{"id":"task-17","group":"ミーティング前の業務","name":"風呂そうじ"},{"id":"task-18","group":"ミーティング前の業務","name":"ベッドメイク"},{"id":"task-20","group":"共通業務","name":"庭園入口清掃"},{"id":"task-21","group":"共通業務","name":"つくばい掃除"},{"id":"task-22","group":"共通業務","name":"ロクシタン補充"},{"id":"task-23","group":"共通業務","name":"ラウンジ準備"},{"id":"task-24","group":"共通業務","name":"ドリンク補充"},{"id":"task-25","group":"共通業務","name":"化粧水補充"},{"id":"floor-13-27","group":"リネン","name":"1階 リネン"},{"id":"floor-13-34","group":"ベッドメイク","name":"1階 ベッドメイク"},{"id":"floor-13-41","group":"客室点検","name":"1階 客室点検"},{"id":"floor-14-27","group":"リネン","name":"2階 リネン"},{"id":"floor-14-34","group":"ベッドメイク","name":"2階 ベッドメイク"},{"id":"floor-14-41","group":"客室点検","name":"2階 客室点検"},{"id":"floor-15-27","group":"リネン","name":"3階 リネン"},{"id":"floor-15-34","group":"ベッドメイク","name":"3階 ベッドメイク"},{"id":"floor-15-41","group":"客室点検","name":"3階 客室点検"},{"id":"floor-16-27","group":"リネン","name":"4階 リネン"},{"id":"floor-16-34","group":"ベッドメイク","name":"4階 ベッドメイク"},{"id":"floor-16-41","group":"客室点検","name":"4階 客室点検"},{"id":"floor-17-27","group":"リネン","name":"5階 リネン"},{"id":"floor-17-34","group":"ベッドメイク","name":"5階 ベッドメイク"},{"id":"floor-17-41","group":"客室点検","name":"5階 客室点検"},{"id":"floor-18-27","group":"リネン","name":"6階 リネン"},{"id":"floor-18-34","group":"ベッドメイク","name":"6階 ベッドメイク"},{"id":"floor-18-41","group":"客室点検","name":"6階 客室点検"},{"id":"clean-21","group":"清掃業務","name":"快活楼"},{"id":"common-21","group":"共通業務","name":"お茶出し"},{"id":"clean-22","group":"清掃業務","name":"錦旗"},{"id":"common-22","group":"共通業務","name":"客室案内"},{"id":"clean-23","group":"清掃業務","name":"花柏の湯"},{"id":"common-23","group":"共通業務","name":"朝お見送り"},{"id":"clean-24","group":"清掃業務","name":"維新の湯"}],"people":[],"front":[]}</script>
 <script src="config.js"></script>
-<script src="overview.js?v=20261129-1"></script>
+<script src="overview.js?v=20261129-2"></script>
 <script>
 (()=>{
- const root=document.getElementById('assignee-wizard');const data=JSON.parse(document.getElementById('aw-source').textContent);const removedTasks=new Set(["task-17","task-18"]);const tasks=data.tasks.filter(task=>!removedTasks.has(task.id));const empty=()=>Object.fromEntries(tasks.map(t=>[t.id,{main:'ーー',sub:'ーー'}]));
+ const root=document.getElementById('assignee-wizard');const data=JSON.parse(document.getElementById('aw-source').textContent);const removedTasks=new Set(["task-13","task-17","task-18"]);const allTasks=data.tasks.filter(task=>!removedTasks.has(task.id));let tasks=allTasks;const empty=()=>Object.fromEntries(tasks.map(t=>[t.id,{main:'ーー',sub:'ーー'}]));
  const groups=['ミーティング前の業務','共通業務','リネン','ベッドメイク','客室点検','清掃業務'];
  const makeUnits=()=>groups.flatMap(group=>{
   const items=tasks.filter(task=>task.group===group);
@@ -366,11 +371,16 @@
   alert.textContent=error?.message||'通信に失敗しました。再度お試しください。';
   (main.querySelector('.aw-edit-body')??main).prepend(alert);
  }
- function connect(date,intent='assign'){
+ async function connect(date,intent='assign'){
   clearTimeout(progressTimer);
-  root.dataset.day=date===availableDates()[1]?'tomorrow':'today';
   busy=true;
   render();
+  try {
+    if(businessSchedule?.today!==availableDates()[0])await loadBusinessSchedule();
+  } catch(error) {showError(error);return;}
+  root.dataset.day=date>availableDates()[0]?'tomorrow':'today';
+  const allowed = businessSchedule.tasks[date];
+  tasks = allTasks.filter(task=>!allowed || allowed.includes(task.id));
   const scope=intent==='view'?'progress':monitor?undefined:'edit';
   request('load',{date,scope}).then(result=>{
     if(intent!=='view'){
@@ -383,7 +393,7 @@
     });
     units=makeUnits();
     revision=result.revision;
-    state={...state,date,step:0,view:intent==='view'?'view':intent==='edit'?'review':'attendance',directReview:intent!=='assign',attendance:intent==='view'?result.attendance:uniqueAttendance(result.attendance),draft:result.assignments,labels:result.labels,completion:Object.fromEntries(Object.entries(result.completion??{}).filter(([id])=>!removedTasks.has(id))),notes:result.notes??{},handover:result.handover??[]};
+    state={...state,date,step:0,view:intent==='view'?'view':intent==='edit'?'review':'attendance',directReview:intent!=='assign',attendance:intent==='view'?result.attendance:uniqueAttendance(result.attendance),draft:result.assignments,labels:result.labels,completion:Object.fromEntries(Object.entries(result.completion??{}).filter(([id])=>tasks.some(task=>task.id===id))),notes:result.notes??{},handover:result.handover??[]};
     if(intent==='view'){
       state.saved={date,assignments:structuredClone(state.draft)};
       nextProgressAt=Date.now()+progressInterval;
@@ -469,7 +479,7 @@
   try {
     const result=await request('load',{date:current.date,scope:'progress'});
     if(current!==state||state.view!=='view'||busy||completionWrites||overviewUI?.isEditing()||version!==completionVersion)return;
-    const completion=Object.fromEntries(Object.entries(result.completion??{}).filter(([id])=>!removedTasks.has(id)));
+    const completion=Object.fromEntries(Object.entries(result.completion??{}).filter(([id])=>tasks.some(task=>task.id===id)));
     if(JSON.stringify([result.labels,result.assignments,completion,result.attendance,result.notes,result.handover])===
        JSON.stringify([current.labels,current.draft,current.completion,current.attendance,current.notes,current.handover]))return;
     const scrollTop=main.querySelector('.aw-edit-body').scrollTop;
@@ -544,7 +554,9 @@
   return [-86400000,0,86400000].map(offset=>tokyoDate.format(now+offset).replaceAll('/','-'));
  }
  function renderOverview(){
-  const snapshot={date:state.date,dates:overviewDates(),tasks,assignments:state.draft,completion:state.completion,attendance:state.attendance,notes:state.notes,handover:state.handover};
+  const schedule=businessSchedule;
+  const dates=schedule?[schedule.previous,schedule.today,schedule.tomorrow]:overviewDates();
+  const snapshot={date:state.date,dates,schedule,tasks,assignments:state.draft,completion:state.completion,attendance:state.attendance,notes:state.notes,handover:state.handover};
   if(overviewUI&&main.contains(overviewUI.element)){overviewUI.update(snapshot);return;}
   overviewUI=window.mountAssignmentOverview(main,snapshot,{
     onDate:day=>{if(!completionWrites)connect(day,'view');},
@@ -575,13 +587,40 @@
   const now=Date.now();
   return [now,now+86400000].map(value=>tokyoDate.format(value).replaceAll('/','-'));
  }
+ let businessSchedule=null;
+ let scheduleRequest=null;
+ function loadBusinessSchedule(){
+  if(!scheduleRequest) scheduleRequest=request('schedule',{}).then(schedule=>{businessSchedule=schedule;})
+    .finally(()=>{scheduleRequest=null;});
+  return scheduleRequest;
+ }
  function renderStart(){
-  const dates=overviewDates();
-  const days=[['昨日','yesterday'],['今日','today'],['明日','tomorrow']].map(([label,day],index)=>({label,day,date:dates[index]}));
-  const section=(intent,title)=>`<section aria-labelledby="aw-home-${intent}"><h3 id="aw-home-${intent}">${title}</h3><div class="aw-start-options">${(intent==='view'?days:days.slice(1)).map(({label,day,date})=>`
-    <button type="button" data-start="${date}" data-start-day="${day}" data-intent="${intent}" aria-label="${title}、${label} ${date.replaceAll('-','/')}"><strong>${label}</strong><span>${date.replaceAll('-','/')}</span></button>
-  `).join('')}</div></section>`;
-  main.innerHTML=`<div class="aw-home">${section('assign','担当を割り付ける')}${section('view','担当・進捗')}</div>`;
+  if(businessSchedule?.today!==availableDates()[0]){
+    if(scheduleRequest)return;
+    main.innerHTML='<p role="status">営業日を確認しています…</p>';
+    loadBusinessSchedule().then(()=>{if(state.view==='start')render();}).catch(error=>{
+      if(!session){renderSignIn();return;}
+      main.innerHTML='<p class="aw-schedule-message" role="alert"></p><button type="button">再試行</button>';
+      main.firstElementChild.textContent=error.message;
+      main.lastElementChild.addEventListener('click',renderStart);
+    });
+    return;
+  }
+  const schedule=businessSchedule;
+  const plannedReopening=schedule.reopening>schedule.tomorrow;
+  const days=[
+    {label:schedule.previous===schedule.yesterday?'昨日':'前営業日',day:'yesterday',date:schedule.previous},
+    {label:'今日',day:'today',date:schedule.today},
+    {label:'明日',day:'tomorrow',date:schedule.tomorrow}
+  ];
+  const assign=[days[1],plannedReopening?{label:'営業再開日',day:'tomorrow',date:schedule.reopening}:days[2]];
+  const section=(intent,title,options)=>`<section aria-labelledby="aw-home-${intent}"><h3 id="aw-home-${intent}">${title}</h3><div class="aw-start-options">${options.map(({label,day,date})=>{
+    const mode=schedule.modes[date];
+    const note=mode==='closed'?'休館日・業務なし':mode==='checkout'?(intent==='assign'?'休館日・朝の業務あり':'朝の業務あり'):mode==='reopen'&&label!=='営業再開日'?'営業再開':'';
+    const display=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',weekday:'short'}).format(new Date(date+'T12:00:00+09:00'));
+    return `<button type="button" data-start="${date}" data-start-day="${day}" data-intent="${intent}" aria-label="${title}、${label} ${date.replaceAll('-','/')}" ${intent==='assign'&&mode==='closed'?'disabled':''}><strong>${label}</strong><span>${display}</span>${note?`<small>${note}</small>`:''}</button>`;
+  }).join('')}</div></section>`;
+  main.innerHTML=`<div class="aw-home" ${plannedReopening?'data-reopening':''}>${section('assign','担当を割り付ける',assign)}${section('view','担当・進捗',days)}</div>`;
  }
  function unavailableAssignments(){
   const candidates=new Set(availablePeople());
@@ -671,7 +710,7 @@
   if(start&&state.view==='start'&&!busy){
     const chosen=start.dataset.start;
     const intent=start.dataset.intent;
-    if(!(intent==='view'?overviewDates():availableDates()).includes(chosen)){renderStart();return;}
+    if(businessSchedule?.today!==availableDates()[0]){renderStart();return;}
     connect(chosen,intent);
     return;
   }
