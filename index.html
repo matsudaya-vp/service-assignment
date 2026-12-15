@@ -298,7 +298,7 @@
   if(!clientId||!apiUrl)throw new Error('Googleログインの設定を確認してください。');
   const state=randomKey(), verifier=randomKey();
   const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
-  sessionStorage.setItem(oauthStateKey,JSON.stringify({state,verifier,monitor}));
+  sessionStorage.setItem(oauthStateKey,JSON.stringify({state,verifier,monitor,returnHub:new URLSearchParams(location.search).get('from')==='hub-trial'}));
   const params=new URLSearchParams({
    client_id:clientId,redirect_uri:redirectUri,response_type:'code',
    scope:'openid email',state,code_challenge:challenge,code_challenge_method:'S256'
@@ -333,6 +333,11 @@
   main.textContent='Googleアカウントを確認しています…';
   const result=await request('login',{code:params.get('code'),verifier:previous.verifier});
   rememberRegistration(result);
+  if(previous.returnHub){
+   if(!session||readRegistration()!==session)throw Error('ログイン情報を保存できません。ブラウザの設定を確認してください。');
+   location.replace('/service-hub-trial/pages.html');
+   return;
+  }
   if(monitor){monitor=false;connect(availableDates()[0],'view');}
   else render();
  }
@@ -797,6 +802,7 @@
  document.addEventListener('visibilitychange',refreshAssignmentList);
  window.addEventListener('focus',refreshAssignmentList);
  if(params.has('code')||params.has('error'))completeSignIn(params).catch(showError);
+ else if(params.get('from')==='hub-trial')beginSignIn().catch(showError);
  else if(!session)renderSignIn();
  else if(monitor) {monitor=false;connect(availableDates()[0],'view');}
  else render();
